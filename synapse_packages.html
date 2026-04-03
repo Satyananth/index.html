@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synapse Platform Definitions & Packages — Mordor Intelligence Pvt Ltd</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #5B2D8E;
+    --primary-light: #7B4FBF;
+    --primary-pale: #EDE5F5;
+    --accent: #00A0B0;
+    --accent-dark: #007A87;
+    --dark: #1A1A2E;
+    --body: #2D2D44;
+    --muted: #6B6B80;
+    --border: #D8D8E4;
+    --bg: #F7F5FA;
+    --card: #FFFFFF;
+    --highlight: #FFF8E1;
+    --success: #27AE60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    color: var(--body);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ══════════════════════════════════════════
+     SCREEN STYLES
+     ══════════════════════════════════════════ */
+
+  .header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+    padding: 40px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(123,79,191,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-left { position: relative; z-index: 1; }
+  .header-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .header-logo span { color: var(--accent); }
+  .header-sub {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+  .header-right {
+    position: relative; z-index: 1;
+    text-align: right;
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .header-right a { color: var(--accent); text-decoration: none; }
+
+  .controls-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .controls-bar .status { flex: 1; font-size: 13px; color: var(--muted); }
+  .controls-bar .status .dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; margin-right: 6px; vertical-align: middle;
+  }
+  .controls-bar .status .dot.saved { background: var(--success); }
+  .controls-bar .status .dot.unsaved { background: #E67E22; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 6px; font-size: 13px;
+    font-weight: 600; border: none; cursor: pointer;
+    transition: all 0.2s ease; font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-pale); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-dark); }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px; color: var(--dark); margin-bottom: 8px;
+  }
+  .page-title-accent {
+    display: inline-block; height: 4px; width: 60px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 2px; margin-bottom: 36px;
+  }
+
+  .section { margin-bottom: 48px; }
+  .section-heading {
+    font-size: 18px; font-weight: 700; color: var(--primary);
+    margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-heading::before {
+    content: ''; display: block; width: 4px; height: 22px;
+    background: var(--primary); border-radius: 2px;
+  }
+
+  .def-card {
+    background: var(--card); border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 16px;
+    border-left: 4px solid var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .def-card h3 { font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .def-card p, .def-card li { font-size: 14px; color: var(--body); line-height: 1.7; }
+  .def-card ul { margin-top: 8px; padding-left: 20px; }
+  .def-card li { margin-bottom: 4px; }
+  .def-card .note {
+    font-size: 13px; color: var(--muted); font-style: italic;
+    margin-top: 8px; padding: 10px 14px;
+    background: var(--primary-pale); border-radius: 6px;
+  }
+
+  .pricing-section {
+    background: var(--card); border-radius: 12px; padding: 32px;
+    margin-bottom: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .pricing-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; color: var(--dark); margin-bottom: 4px;
+  }
+  .pricing-section .option-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 4px; margin-bottom: 16px;
+  }
+
+  table.pricing {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    margin-top: 16px; font-size: 14px;
+  }
+  table.pricing thead th {
+    background: var(--dark); color: #fff; font-weight: 600;
+    padding: 12px 16px; text-align: left; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  table.pricing thead th:first-child { border-radius: 8px 0 0 0; }
+  table.pricing thead th:last-child { border-radius: 0 8px 0 0; }
+  table.pricing tbody td {
+    padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  table.pricing tbody tr:last-child td { border-bottom: none; }
+  table.pricing tbody tr:nth-child(even) td { background: var(--bg); }
+
+  /* Editable cells */
+  table.pricing .editable-cell input {
+    width: 100%; border: 1.5px solid transparent; background: transparent;
+    padding: 6px 10px; font-family: inherit; font-size: 14px;
+    color: var(--body); border-radius: 5px;
+  }
+  table.pricing .editable-cell input:hover { border-color: var(--border); background: #fff; }
+  table.pricing .editable-cell input:focus {
+    outline: none; border-color: var(--primary); background: #fff;
+    box-shadow: 0 0 0 3px rgba(91,45,142,0.12);
+  }
+  table.pricing .editable-cell input.changed { background: var(--highlight); border-color: #E67E22; }
+
+  /* Static text (shown during print prep) */
+  table.pricing .static-val {
+    display: none;
+    padding: 6px 10px; font-size: 14px; color: var(--body);
+  }
+
+  .details-list {
+    margin-top: 20px; padding: 20px 24px;
+    background: var(--bg); border-radius: 8px;
+  }
+  .details-list h4 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--primary); margin-bottom: 12px; font-weight: 700;
+  }
+  .details-list li {
+    font-size: 13.5px; color: var(--body); margin-bottom: 6px;
+    line-height: 1.6; padding-left: 4px;
+  }
+  .details-list ul { padding-left: 18px; }
+
+  .footer {
+    text-align: center; padding: 32px 60px;
+    background: var(--dark); color: rgba(255,255,255,0.5);
+    font-size: 12px; line-height: 1.8;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .header { padding: 28px 24px; flex-direction: column; gap: 16px; }
+    .header-right { text-align: left; }
+    .controls-bar { padding: 12px 20px; flex-wrap: wrap; }
+    .container { padding: 32px 20px 60px; }
+    .pricing-section { padding: 20px; }
+    table.pricing { font-size: 12px; }
+    table.pricing thead th, table.pricing tbody td { padding: 8px 10px; }
+  }
+
+  /* ══════════════════════════════════════════
+     PRINT STYLES — THE MONEY SHOT
+     Forces Chrome to render EVERYTHING as-is.
+     ══════════════════════════════════════════ */
+  @media print {
+    /* Force all background colors and images */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #F7F5FA !important;
+      font-size: 11px !important;
+    }
+
+    /* Hide controls */
+    .controls-bar { display: none !important; }
+
+    /* Hide inputs, show static values */
+    table.pricing .editable-cell input { display: none !important; }
+    table.pricing .static-val { display: block !important; }
+
+    /* Page setup */
+    @page {
+      size: A4;
+      margin: 12mm 10mm 12mm 10mm;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1A1A2E 0%, #5B2D8E 100%) !important;
+      padding: 28px 40px !important;
+      margin: -12mm -10mm 0 -10mm !important;
+      width: calc(100% + 20mm) !important;
+    }
+    .header::before {
+      background: radial-gradient(circle, rgba(123,79,191,0.25) 0%, transparent 70%) !important;
+    }
+    .header-logo { font-size: 22px !important; color: #fff !important; }
+    .header-logo span { color: #00A0B0 !important; }
+    .header-sub { color: rgba(255,255,255,0.65) !important; font-size: 11px !important; }
+    .header-right { font-size: 10px !important; color: rgba(255,255,255,0.55) !important; }
+    .header-right a { color: #00A0B0 !important; }
+
+    /* Container */
+    .container {
+      max-width: 100% !important;
+      padding: 24px 0 20px 0 !important;
+    }
+
+    .page-title { font-size: 24px !important; }
+    .page-title-accent {
+      background: linear-gradient(90deg, #5B2D8E, #00A0B0) !important;
+      margin-bottom: 20px !important;
+    }
+
+    .section { margin-bottom: 24px !important; }
+    .section-heading {
+      font-size: 14px !important;
+      margin-bottom: 10px !important;
+    }
+    .section-heading::before {
+      background: #5B2D8E !important;
+    }
+
+    /* Definition Cards */
+    .def-card {
+      background: #FFFFFF !important;
+      border-left: 4px solid #5B2D8E !important;
+      box-shadow: none !important;
+      padding: 14px 18px !important;
+      margin-bottom: 10px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .def-card h3 { font-size: 12px !important; }
+    .def-card p, .def-card li { font-size: 11px !important; line-height: 1.5 !important; }
+    .def-card .note {
+      background: #EDE5F5 !important;
+      font-size: 10px !important;
+      padding: 8px 10px !important;
+    }
+
+    /* Pricing Sections */
+    .pricing-section {
+      background: #FFFFFF !important;
+      border: 1px solid #D8D8E4 !important;
+      box-shadow: none !important;
+      padding: 20px !important;
+      margin-bottom: 20px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .pricing-section h2 { font-size: 17px !important; }
+    .pricing-section .option-tag {
+      background: linear-gradient(135deg, #5B2D8E, #7B4FBF) !important;
+      color: #fff !important;
+      font-size: 9px !important;
+    }
+
+    /* Tables */
+    table.pricing { font-size: 11px !important; margin-top: 10px !important; }
+    table.pricing thead th {
+      background: #1A1A2E !important;
+      color: #fff !important;
+      padding: 8px 10px !important;
+      font-size: 9px !important;
+    }
+    table.pricing thead th:first-child { border-radius: 6px 0 0 0 !important; }
+    table.pricing thead th:last-child { border-radius: 0 6px 0 0 !important; }
+    table.pricing tbody td {
+      padding: 8px 10px !important;
+      font-size: 11px !important;
+    }
+    table.pricing tbody tr:nth-child(even) td { background: #F3F1F8 !important; }
+
+    .static-val {
+      font-size: 11px !important;
+      padding: 2px 0 !important;
+      color: #2D2D44 !important;
+    }
+
+    /* Details */
+    .details-list {
+      background: #F7F5FA !important;
+      padding: 12px 16px !important;
+      margin-top: 12px !important;
+    }
+    .details-list h4 { font-size: 10px !important; color: #5B2D8E !important; }
+    .details-list li { font-size: 10.5px !important; margin-bottom: 3px !important; }
+
+    /* Footer */
+    .footer {
+      background: #1A1A2E !important;
+      color: rgba(255,255,255,0.5) !important;
+      padding: 16px 30px !important;
+      font-size: 10px !important;
+      margin: 0 -10mm -12mm -10mm !important;
+      width: calc(100% + 20mm) !important;
+    }
+    .footer a { color: #00A0B0 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">Mordor <span>Intelligence</span></div>
+    <div class="header-sub">Synapse Platform — Definitions & Packages</div>
+  </div>
+  <div class="header-right">
+    11th Floor, Rajapushpa Summit, Financial District<br>
+    Nanakramguda, Hyderabad, Telangana – 500032, India<br>
+    <a href="tel:+16177652493">+1 (617) 765 2493</a> &nbsp;|&nbsp; <a href="mailto:info@mordorintelligence.com">info@mordorintelligence.com</a>
+  </div>
+</div>
+
+<!-- Controls Bar -->
+<div class="controls-bar">
+  <div class="status">
+    <span class="dot saved" id="statusDot"></span>
+    <span id="statusText">All values saved</span>
+  </div>
+  <button class="btn btn-outline" onclick="resetAll()">↺ Reset to Default</button>
+  <button class="btn btn-primary" onclick="saveState()">💾 Save</button>
+  <button class="btn btn-accent" onclick="downloadPDF()">⬇ Download PDF</button>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+
+  <h1 class="page-title">Synapse Platform Definitions & Packages</h1>
+  <div class="page-title-accent"></div>
+
+  <!-- DEFINITIONS -->
+  <div class="section">
+    <div class="section-heading">Platform Definitions</div>
+
+    <div class="def-card">
+      <h3>Credit Based Platform</h3>
+      <ul>
+        <li>Each report you access from Library or On-Demand is considered as a credit (For example: 1 Report = 1 Credit)</li>
+        <li>Global Synapse AI Feature: 1 Question = 1 Credit</li>
+      </ul>
+    </div>
+
+    <div class="def-card">
+      <h3>On-Demand Reports</h3>
+      <p>Mordor Intelligence tracks and provides research on more than 22,000+ markets through its catalogue. We keep our internal knowledge base updated on these markets and create a report once an order is received. As we already have access to up-to-date data and information in our knowledge base, these reports are called on-demand reports or catalogue reports.</p>
+    </div>
+
+    <div class="def-card">
+      <h3>Reports Library (Subset of On-Demand)</h3>
+      <p>Read what your competitors are reading. Our Reports Library is a curated collection of reports generated from client orders since 2017. These off-the-shelf reports provide immediate access to insights that are already helping your competitors. With just a click of a button, you can access valuable market intelligence without any waiting time.</p>
+      <div class="note">Note: Analyst support for library reports is not provided as these are already published & pre-validated reports. However, if you want an updated library report — you can utilize analyst hours from your on-demand package to get the latest version and we will inform how many analyst hours will be deducted from the total credits.</div>
+    </div>
+
+    <div class="def-card">
+      <h3>Analyst Hours</h3>
+      <p>The purpose of analyst hours is either:</p>
+      <ul>
+        <li>Get clarifications from our industry-specific research analysts</li>
+        <li>Use those analyst hours in getting the library reports updated to the latest versions</li>
+        <li>If you require any customizations in the reports that you have accessed through on-demand</li>
+        <li>Create a bespoke market report based on your specific requirements, which is not a part of on-demand/library</li>
+      </ul>
+      <div class="note">Please note: We can comment on the analyst hours for any above point only when you share the topic of choice or agenda of consultation.</div>
+    </div>
+
+    <div class="def-card">
+      <h3>Global Synapse AI</h3>
+      <p>Answers instantly — curated from thousands of library reports.</p>
+    </div>
+
+    <div class="def-card">
+      <h3>User Management</h3>
+      <p>You can add your colleagues in the platform and provide them access — i.e., View or View & Download the reports.</p>
+    </div>
+
+    <div class="def-card">
+      <h3>Platform Benefits</h3>
+      <ul>
+        <li>All the reports will be available on a single platform</li>
+        <li>Unlimited user access</li>
+        <li>Unlimited download of the reports</li>
+        <li>Data Visualization</li>
+        <li>Synapse AI — It provides answers to any complex questions you ask from the report; instead of you finding the answers by reading the full report — it saves a lot of time</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PACKAGES -->
+  <div class="section">
+    <div class="section-heading">Packages</div>
+
+    <!-- OPTION A -->
+    <div class="pricing-section">
+      <div class="option-tag">Option A</div>
+      <h2>On-Demand Annual Subscription Package</h2>
+
+      <table class="pricing" id="tableA">
+        <thead>
+          <tr>
+            <th># of On-Demand Reports/Credits</th>
+            <th>Standard Cost (USD)</th>
+            <th>Discounted Total Cost (USD)</th>
+            <th>Analyst Hours Credits</th>
+            <th>Library Reports Credits</th>
+            <th>Global Synapse AI Credits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="10 Reports/Credits" data-default="10 Reports/Credits">
+              <span class="static-val">10 Reports/Credits</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 47,500" data-default="USD 47,500">
+              <span class="static-val">USD 47,500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 35,000" data-default="USD 35,000">
+              <span class="static-val">USD 35,000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="500" data-default="500">
+              <span class="static-val">500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="500" data-default="500">
+              <span class="static-val">500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="500" data-default="500">
+              <span class="static-val">500</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="20 Reports/Credits" data-default="20 Reports/Credits">
+              <span class="static-val">20 Reports/Credits</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 95,000" data-default="USD 95,000">
+              <span class="static-val">USD 95,000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 60,000" data-default="USD 60,000">
+              <span class="static-val">USD 60,000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="750" data-default="750">
+              <span class="static-val">750</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="750" data-default="750">
+              <span class="static-val">750</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="750" data-default="750">
+              <span class="static-val">750</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="35 Reports/Credits" data-default="35 Reports/Credits">
+              <span class="static-val">35 Reports/Credits</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 142,250" data-default="USD 142,250">
+              <span class="static-val">USD 142,250</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 87,500" data-default="USD 87,500">
+              <span class="static-val">USD 87,500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1000" data-default="1000">
+              <span class="static-val">1000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1000" data-default="1000">
+              <span class="static-val">1000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1000" data-default="1000">
+              <span class="static-val">1000</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="50 Reports/Credits" data-default="50 Reports/Credits">
+              <span class="static-val">50 Reports/Credits</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 237,500" data-default="USD 237,500">
+              <span class="static-val">USD 237,500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 100,000" data-default="USD 100,000">
+              <span class="static-val">USD 100,000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1500" data-default="1500">
+              <span class="static-val">1500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1500" data-default="1500">
+              <span class="static-val">1500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="1500" data-default="1500">
+              <span class="static-val">1500</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="details-list">
+        <h4>Notes</h4>
+        <ul>
+          <li>Reports will be delivered in Platform</li>
+          <li>These complimentary library reports can only be selected from the library list</li>
+        </ul>
+        <h4 style="margin-top:16px;">Additional Details</h4>
+        <ul>
+          <li>Subscription Period – 1 Year</li>
+          <li>The subscription comes with a Corporate License – Unlimited members from the company can use these reports</li>
+          <li>Access to use the data/analysis/information covered in the report description on the website for 22,000+ research reports</li>
+          <li>On-demand reports can be selected from any report published on the website</li>
+          <li>Access to the on-demand/library reports and analyst hours according to the package</li>
+          <li>Customizations at very minimal costs if you exceed the complementary analyst hours</li>
+          <li>1 Year continuous analyst support – All the queries within the scope of the On-demand reports will be addressed at no additional cost</li>
+          <li>On-demand reports will be delivered within 3–4 business days of the request, including all the latest updates</li>
+          <li>Leftover reports will be carried to next year upon renewal</li>
+          <li>~200 new reports will be added to the library list every quarter</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- OPTION B -->
+    <div class="pricing-section">
+      <div class="option-tag">Option B</div>
+      <h2>Existing Report Library Access</h2>
+
+      <table class="pricing" id="tableB">
+        <thead>
+          <tr>
+            <th>Number of Library Reports</th>
+            <th>Cost (in USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="All" data-default="All">
+              <span class="static-val">All</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 30,000" data-default="USD 30,000">
+              <span class="static-val">USD 30,000</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="5000" data-default="5000">
+              <span class="static-val">5000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 20,000" data-default="USD 20,000">
+              <span class="static-val">USD 20,000</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="1000" data-default="1000">
+              <span class="static-val">1000</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 15,000" data-default="USD 15,000">
+              <span class="static-val">USD 15,000</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="500" data-default="500">
+              <span class="static-val">500</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 12,000" data-default="USD 12,000">
+              <span class="static-val">USD 12,000</span>
+            </td>
+          </tr>
+          <tr>
+            <td class="editable-cell">
+              <input type="text" value="50" data-default="50">
+              <span class="static-val">50</span>
+            </td>
+            <td class="editable-cell">
+              <input type="text" value="USD 8,000" data-default="USD 8,000">
+              <span class="static-val">USD 8,000</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="details-list">
+        <h4>Details</h4>
+        <ul>
+          <li>Library size: 12,000+ reports delivered to clients since 2018</li>
+          <li>New reports added: ~200 per quarter</li>
+          <li>Subscription period: 1 Year</li>
+          <li>License type: Corporate</li>
+          <li>Delivery format: Platform with unlimited download access across the globe</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Mordor Intelligence Pvt Ltd &nbsp;|&nbsp; <a href="tel:+16177652493">+1 (617) 765 2493</a> &nbsp;|&nbsp; <a href="mailto:info@mordorintelligence.com">info@mordorintelligence.com</a><br>
+  11th Floor, Rajapushpa Summit, Financial District, Nanakramguda, Hyderabad, Telangana – 500032, India
+</div>
+
+<script>
+  const allInputs = document.querySelectorAll('table.pricing input');
+  let hasUnsavedChanges = false;
+
+  // Sync each input → its paired static span
+  function syncStaticVals() {
+    allInputs.forEach(inp => {
+      const span = inp.parentElement.querySelector('.static-val');
+      if (span) span.textContent = inp.value;
+    });
+  }
+
+  allInputs.forEach(input => {
+    input.addEventListener('input', function() {
+      this.classList.toggle('changed', this.value !== this.dataset.default);
+      syncStaticVals();
+      updateStatus();
+    });
+  });
+
+  function updateStatus() {
+    let anyChanged = false;
+    allInputs.forEach(input => {
+      if (input.value !== input.dataset.default) anyChanged = true;
+    });
+    hasUnsavedChanges = anyChanged;
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    dot.className = hasUnsavedChanges ? 'dot unsaved' : 'dot saved';
+    text.textContent = hasUnsavedChanges ? 'Unsaved changes' : 'All values saved';
+  }
+
+  function saveState() {
+    allInputs.forEach(input => {
+      input.dataset.default = input.value;
+      input.classList.remove('changed');
+    });
+    syncStaticVals();
+    hasUnsavedChanges = false;
+    document.getElementById('statusDot').className = 'dot saved';
+    const text = document.getElementById('statusText');
+    text.textContent = '✓ Saved successfully';
+    setTimeout(() => { text.textContent = 'All values saved'; }, 2000);
+  }
+
+  const originalDefaults = [];
+  allInputs.forEach(input => originalDefaults.push(input.value));
+
+  function resetAll() {
+    if (!confirm('Reset all pricing values to original defaults?')) return;
+    allInputs.forEach((input, i) => {
+      input.value = originalDefaults[i];
+      input.dataset.default = originalDefaults[i];
+      input.classList.remove('changed');
+    });
+    syncStaticVals();
+    hasUnsavedChanges = false;
+    updateStatus();
+  }
+
+  // ── PDF Download ──
+  // Syncs edited values into static spans, then opens a new
+  // window with a clean snapshot and triggers print from there.
+  function downloadPDF() {
+    syncStaticVals();
+
+    // Build a clean HTML string: same styles, static values only, no controls bar, no scripts
+    const clone = document.documentElement.cloneNode(true);
+
+    // Remove controls bar
+    const bar = clone.querySelector('.controls-bar');
+    if (bar) bar.remove();
+
+    // Remove all scripts
+    clone.querySelectorAll('script').forEach(s => s.remove());
+
+    // In tables: remove inputs, show static spans
+    clone.querySelectorAll('table.pricing .editable-cell input').forEach(inp => inp.remove());
+    clone.querySelectorAll('table.pricing .static-val').forEach(span => {
+      span.style.display = 'block';
+    });
+
+    // Remove hover transitions that aren't needed in print
+    clone.querySelectorAll('.def-card').forEach(card => {
+      card.style.transition = 'none';
+      card.style.boxShadow = '0 1px 4px rgba(0,0,0,0.04)';
+    });
+
+    const html = '<!DOCTYPE html>\n<html lang="en">\n' + clone.innerHTML + '\n</html>';
+
+    // Open in a new window and trigger print
+    const printWin = window.open('', '_blank', 'width=1100,height=800');
+    if (!printWin) {
+      alert('Pop-up blocked! Please allow pop-ups for this page, then try again.');
+      return;
+    }
+    printWin.document.write(html);
+    printWin.document.close();
+
+    // Wait for fonts + render, then print
+    printWin.onload = function() {
+      setTimeout(() => {
+        printWin.print();
+      }, 600);
+    };
+
+    const text = document.getElementById('statusText');
+    text.textContent = '↗ Print dialog opened in new window';
+    setTimeout(() => updateStatus(), 4000);
+  }
+
+  // Init: sync static vals on load
+  syncStaticVals();
+</script>
+
+</body>
+</html>
